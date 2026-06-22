@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – CloudVault</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="dashboard-page">
+
+<div th:replace="~{fragments/nav :: nav('dashboard')}"></div>
+
+<main class="dashboard-main">
+    <div class="dashboard-header slide-up">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Your secure cloud workspace — upload, preview, share &amp; analyze</p>
+        </div>
+        <a href="#upload" class="btn btn-primary">+ Upload File</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success slide-up" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error slide-up" th:text="${error}"></div>
+
+    <!-- Analytics Cards -->
+    <section class="analytics-section slide-up" th:if="${analytics}">
+        <h2 class="section-title">Dashboard Analytics</h2>
+        <div class="analytics-grid">
+            <div class="stat-card glass-card animate-stat" data-animate="true">
+                <div class="stat-card-top"><span class="stat-card-icon">📁</span><span class="stat-trend">Live</span></div>
+                <span class="stat-card-value counter" th:attr="data-target=${analytics.totalFiles}" th:text="${analytics.totalFiles}">0</span>
+                <span class="stat-card-label">Total Files</span>
+            </div>
+            <div class="stat-card glass-card animate-stat" data-animate="true">
+                <div class="stat-card-top"><span class="stat-card-icon">💾</span></div>
+                <span class="stat-card-value" th:text="${analytics.formattedLogical}">0 MB</span>
+                <span class="stat-card-label">Total Storage Used</span>
+            </div>
+            <div class="stat-card glass-card highlight animate-stat" data-animate="true">
+                <div class="stat-card-top"><span class="stat-card-icon">✨</span></div>
+                <span class="stat-card-value" th:text="${analytics.formattedSaved}">0 MB</span>
+                <span class="stat-card-label">Storage Saved (Dedup)</span>
+            </div>
+            <div class="stat-card glass-card animate-stat" data-animate="true">
+                <div class="stat-card-top"><span class="stat-card-icon">🔗</span></div>
+                <span class="stat-card-value counter" th:attr="data-target=${analytics.sharedFiles}" th:text="${analytics.sharedFiles}">0</span>
+                <span class="stat-card-label">Shared Files</span>
+            </div>
+            <div class="stat-card glass-card animate-stat" data-animate="true">
+                <div class="stat-card-top"><span class="stat-card-icon">⬇</span></div>
+                <span class="stat-card-value counter" th:attr="data-target=${analytics.totalDownloads}" th:text="${analytics.totalDownloads}">0</span>
+                <span class="stat-card-label">Total Downloads</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Storage Health Meter -->
+    <section class="health-section glass-card slide-up" th:if="${analytics}">
+        <h2 class="section-title">Storage Health Meter</h2>
+        <div class="health-grid">
+            <div class="health-item">
+                <div class="health-label">
+                    <span>Physical Storage Used</span>
+                    <strong th:text="${analytics.formattedPhysical}">120 MB</strong>
+                </div>
+                <div class="progress-bar"><div class="progress-fill physical" th:style="'width:' + ${analytics.physicalPercent} + '%'"></div></div>
+            </div>
+            <div class="health-item">
+                <div class="health-label">
+                    <span>Logical Storage Used</span>
+                    <strong th:text="${analytics.formattedLogical}">185 MB</strong>
+                </div>
+                <div class="progress-bar"><div class="progress-fill logical" style="width:100%"></div></div>
+            </div>
+            <div class="health-item">
+                <div class="health-label">
+                    <span>Deduplication Savings</span>
+                    <strong th:text="${analytics.deduplicationEfficiencyPercent} + '%'">35%</strong>
+                </div>
+                <div class="progress-bar"><div class="progress-fill saved" th:style="'width:' + ${analytics.savedPercent} + '%'"></div></div>
+            </div>
+        </div>
+        <p class="health-note">
+            Example: Physical <strong th:text="${analytics.formattedPhysical}">120 MB</strong> ·
+            Logical <strong th:text="${analytics.formattedLogical}">185 MB</strong> ·
+            Saved <strong th:text="${analytics.formattedSaved}">65 MB</strong> ·
+            Efficiency <strong th:text="${analytics.deduplicationEfficiencyPercent} + '%'">35%</strong>
+        </p>
+    </section>
+
+    <!-- AI-Powered Storage Insights -->
+    <section class="ai-insights-section slide-up" th:if="${insights}">
+        <div class="ai-insights-header">
+            <div>
+                <h2 class="section-title">
+                    <span class="ai-badge">AI</span> Storage Insights
+                </h2>
+                <p class="ai-subtitle">Intelligent analysis from your file metadata — no external APIs</p>
+            </div>
+            <span class="ai-pulse-dot" title="Live analysis"></span>
+        </div>
+
+        <div class="ai-summary-card glass-card" th:if="${insights.hasData}">
+            <span class="ai-summary-icon">🤖</span>
+            <p class="ai-summary-text" th:text="${insights.aiSummary}">AI summary</p>
+        </div>
+        <div class="ai-summary-card glass-card ai-empty" th:unless="${insights.hasData}">
+            <span class="ai-summary-icon">🤖</span>
+            <p class="ai-summary-text" th:text="${insights.aiSummary}">Upload files to unlock insights.</p>
+        </div>
+
+        <div class="ai-insights-grid">
+            <div class="insight-card glass-card hover-lift">
+                <div class="insight-glow insight-glow-purple"></div>
+                <span class="insight-icon" th:text="${insights.mostUploadedTypeIcon}">📄</span>
+                <span class="insight-value" th:text="${insights.mostUploadedType}">Documents</span>
+                <span class="insight-label">Most Uploaded Type</span>
+                <span class="insight-meta" th:if="${insights.hasData}"
+                      th:text="${insights.mostUploadedTypeCount} + ' files'">0 files</span>
+            </div>
+            <div class="insight-card glass-card hover-lift">
+                <div class="insight-glow insight-glow-blue"></div>
+                <span class="insight-icon">🏆</span>
+                <span class="insight-value insight-value-sm" th:text="${insights.largestFileName}" th:title="${insights.largestFileName}">file.pdf</span>
+                <span class="insight-label">Largest File</span>
+                <span class="insight-meta" th:text="${insights.largestFileSize}">0 MB</span>
+            </div>
+            <div class="insight-card glass-card hover-lift">
+                <div class="insight-glow insight-glow-cyan"></div>
+                <span class="insight-icon">📐</span>
+                <span class="insight-value" th:text="${insights.averageFileSize}">0 KB</span>
+                <span class="insight-label">Average File Size</span>
+                <span class="insight-meta">Across all uploads</span>
+            </div>
+            <div class="insight-card glass-card hover-lift">
+                <div class="insight-glow insight-glow-green"></div>
+                <span class="insight-icon">♻</span>
+                <span class="insight-value counter" th:attr="data-target=${insights.duplicatesSaved}" th:text="${insights.duplicatesSaved}">0</span>
+                <span class="insight-label">Duplicates Saved</span>
+                <span class="insight-meta">Via SHA-256 dedup</span>
+            </div>
+            <div class="insight-card glass-card hover-lift insight-card-highlight">
+                <div class="insight-glow insight-glow-gold"></div>
+                <span class="insight-icon">⚡</span>
+                <span class="insight-value">
+                    <span th:text="${insights.storageEfficiencyPercent}">0</span><span class="insight-unit">%</span>
+                </span>
+                <span class="insight-label">Storage Efficiency</span>
+                <div class="insight-efficiency-bar">
+                    <div class="insight-efficiency-fill" th:style="'width:' + ${insights.storageEfficiencyPercent} + '%'"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload -->
+    <section id="upload" class="upload-section glass-card slide-up">
+        <h2>Upload Files</h2>
+        <p class="upload-hint">Drag &amp; drop or browse — PDF, PNG, JPG, JPEG, TXT, DOC, ZIP (max 100MB)</p>
+        <form id="uploadForm" th:action="@{/upload}" method="post" enctype="multipart/form-data">
+            <div id="dropZone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <div class="drop-icon">
+                        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    </div>
+                    <p class="drop-text">Drop files here to upload</p>
+                    <p class="drop-subtext">or click to browse from your computer</p>
+                    <input type="file" id="fileInput" name="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.doc,.docx,.zip" hidden>
+                </div>
+                <div id="filePreview" class="file-preview hidden">
+                    <span id="fileName" class="selected-file-name"></span>
+                    <button type="button" id="clearFile" class="btn-clear">&times;</button>
+                </div>
+            </div>
+            <button type="submit" id="uploadBtn" class="btn btn-primary btn-upload" disabled>
+                <span>Upload to CloudVault</span>
+            </button>
+        </form>
+    </section>
+
+    <!-- Search & Filter -->
+    <section class="search-section glass-card slide-up">
+        <form th:action="@{/dashboard}" method="get" class="search-form">
+            <input type="text" name="search" th:value="${search}" placeholder="Search by file name…" class="search-input">
+            <select name="category" class="filter-select">
+                <option value="all" th:selected="${categoryFilter == 'all'}">All Categories</option>
+                <option value="IMAGE" th:selected="${categoryFilter == 'IMAGE'}">Images</option>
+                <option value="DOCUMENT" th:selected="${categoryFilter == 'DOCUMENT'}">Documents</option>
+                <option value="ARCHIVE" th:selected="${categoryFilter == 'ARCHIVE'}">Archives</option>
+                <option value="VIDEO" th:selected="${categoryFilter == 'VIDEO'}">Videos</option>
+                <option value="OTHER" th:selected="${categoryFilter == 'OTHER'}">Others</option>
+            </select>
+            <select name="sort" class="filter-select">
+                <option value="date-desc" th:selected="${sort == 'date-desc'}">Newest first</option>
+                <option value="date-asc" th:selected="${sort == 'date-asc'}">Oldest first</option>
+                <option value="size-desc" th:selected="${sort == 'size-desc'}">Largest first</option>
+                <option value="size-asc" th:selected="${sort == 'size-asc'}">Smallest first</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a th:href="@{/dashboard}" class="btn btn-outline">Reset</a>
+        </form>
+    </section>
+
+    <!-- Files -->
+    <section class="files-section slide-up">
+        <div class="files-header">
+            <h2>My Files</h2>
+            <span class="file-count" th:text="${#lists.size(files)} + ' file(s)'">0</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(files)}" class="empty-state glass-card">
+            <div class="empty-icon">📂</div>
+            <h3>No files found</h3>
+            <p>Upload your first file or adjust search filters.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(files)}" class="files-grid">
+            <div th:each="file : ${files}" class="file-card glass-card hover-lift">
+                <div class="file-card-header">
+                    <span class="file-type-icon" th:text="${file.category.icon}">📄</span>
+                    <span class="version-badge" th:text="'v' + ${file.versionNo}">v1</span>
+                </div>
+                <h3 class="file-card-name" th:text="${file.fileName}" th:title="${file.fileName}">file</h3>
+                <div class="file-card-meta">
+                    <span th:text="${file.formattedSize}">0 KB</span>
+                    <span th:text="${#temporals.format(file.uploadedAt, 'dd MMM yyyy HH:mm')}">date</span>
+                </div>
+                <div class="file-card-tags">
+                    <span class="tag tag-category" th:text="${file.category.label}">Document</span>
+                    <span class="tag tag-permission" th:text="${file.permission}">OWNER</span>
+                    <span class="tag tag-hash" th:text="${file.shortHash}">hash</span>
+                    <span th:if="${file.deduplicated}" class="tag tag-dedup">Deduplicated</span>
+                </div>
+                <div class="download-count" th:text="'⬇ ' + ${file.downloadCount} + ' downloads'">0 downloads</div>
+                <div class="file-card-actions">
+                    <a th:href="@{/download/{id}(id=${file.id})}" class="btn btn-action">⬇ Download</a>
+                    <a th:href="@{/preview/{id}(id=${file.id})}" class="btn btn-action">👁 Preview</a>
+                    <button type="button" class="btn btn-action btn-share"
+                            th:attr="data-share-url=${baseUrl + '/share/' + file.shareCode}">🔗 Share</button>
+                    <a th:href="@{/delete/{id}(id=${file.id})}" class="btn btn-action btn-delete"
+                       onclick="return confirm('Delete this version?')">🗑 Delete</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(files)}" class="files-table-wrapper glass-card">
+            <table class="files-table">
+                <thead>
+                <tr>
+                    <th>File</th><th>Category</th><th>Size</th><th>Version</th>
+                    <th>Permission</th><th>Hash</th><th>Downloads</th><th>Uploaded</th><th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="file : ${files}">
+                    <td class="td-name">
+                        <span th:text="${file.fileName}">name</span>
+                        <span th:if="${file.deduplicated}" class="tag tag-dedup inline">Dedup</span>
+                    </td>
+                    <td><span class="tag tag-category" th:text="${file.category.label}">Doc</span></td>
+                    <td th:text="${file.formattedSize}">size</td>
+                    <td><span class="version-badge" th:text="'v' + ${file.versionNo}">v1</span></td>
+                    <td><span class="tag tag-permission" th:text="${file.permission}">OWNER</span></td>
+                    <td><code class="hash-code" th:text="${file.shortHash}">hash</code></td>
+                    <td th:text="${file.downloadCount}">0</td>
+                    <td th:text="${#temporals.format(file.uploadedAt, 'dd MMM yyyy')}">date</td>
+                    <td class="td-actions">
+                        <a th:href="@{/download/{id}(id=${file.id})}" class="btn-icon" title="Download">⬇</a>
+                        <a th:href="@{/preview/{id}(id=${file.id})}" class="btn-icon" title="Preview">👁</a>
+                        <button type="button" class="btn-icon btn-share"
+                                th:attr="data-share-url=${baseUrl + '/share/' + file.shareCode}" title="Share">🔗</button>
+                        <a th:href="@{/delete/{id}(id=${file.id})}" class="btn-icon" title="Delete"
+                           onclick="return confirm('Delete?')">🗑</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Activity Timeline -->
+    <section class="activity-section slide-up">
+        <h2 class="section-title">Activity Timeline</h2>
+        <div class="timeline glass-card">
+            <div th:if="${#lists.isEmpty(activities)}" class="activity-empty">No activity yet. Upload a file to start the timeline.</div>
+            <div th:each="act, stat : ${activities}" class="timeline-item" th:style="'animation-delay:' + ${stat.index * 0.05} + 's'">
+                <div class="timeline-dot" th:classappend="${'dot-' + act.action.name().toLowerCase()}"></div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <span class="timeline-icon" th:text="${act.actionIcon}">📤</span>
+                        <strong th:text="${act.actionLabel}">Upload</strong>
+                        <span class="timeline-file" th:text="${act.fileName}">file.pdf</span>
+                    </div>
+                    <p th:if="${act.details}" class="timeline-detail" th:text="${act.details}">details</p>
+                    <time class="timeline-time" th:text="${#temporals.format(act.timestamp, 'dd MMM yyyy, HH:mm:ss')}">time</time>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast hidden">Share link copied to clipboard!</div>
+<footer class="footer"><p>CloudVault &copy; 2026 — Secure Distributed File Storage System</p></footer>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

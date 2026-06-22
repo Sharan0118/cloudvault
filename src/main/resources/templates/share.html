@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared File – CloudVault</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="share-page">
+
+<div th:replace="~{fragments/nav :: nav('')}"></div>
+
+<main class="share-main">
+    <div class="share-card glass-card slide-up">
+        <div class="share-icon">🔗</div>
+        <h1>Shared File</h1>
+        <p class="share-subtitle">Securely shared via CloudVault</p>
+        <div class="share-file-info">
+            <div class="share-file-icon" th:text="${file.category.icon}">📄</div>
+            <div>
+                <h2 th:text="${file.fileName}">file</h2>
+                <p>
+                    <span th:text="${file.formattedSize}">0 KB</span> &middot;
+                    <span th:text="'v' + ${file.versionNo}">v1</span> &middot;
+                    <span class="tag tag-category" th:text="${file.category.label}">Doc</span>
+                </p>
+            </div>
+        </div>
+        <a th:href="@{/share/{code}/download(code=${file.shareCode})}" class="btn btn-primary btn-lg">⬇ Download File</a>
+        <a th:href="@{/preview/{id}(id=${file.id})}" class="btn btn-outline btn-lg" style="margin-top:0.75rem">👁 Preview</a>
+    </div>
+</main>
+
+<footer class="footer"><p>CloudVault &copy; 2026</p></footer>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

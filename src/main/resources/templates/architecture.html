@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture – CloudVault</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-architecture">
+
+<div th:replace="~{fragments/nav :: nav('architecture')}"></div>
+
+<main class="page-main">
+    <div class="page-hero slide-up">
+        <h1>System Architecture</h1>
+        <p class="page-subtitle">End-to-end request flow in CloudVault</p>
+    </div>
+
+    <section class="arch-diagram glass-card slide-up">
+        <div class="arch-flow">
+            <div class="arch-node arch-browser">
+                <span class="arch-icon">🌐</span>
+                <h3>Browser</h3>
+                <p>User interacts with Thymeleaf pages, CSS &amp; JavaScript served by Spring Boot on port 8080</p>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node arch-controller">
+                <span class="arch-icon">🎮</span>
+                <h3>Controller</h3>
+                <p>HomeController · FileController<br>Maps routes: /, /dashboard, /upload, /download, /preview, /share</p>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node arch-service">
+                <span class="arch-icon">⚙️</span>
+                <h3>Service</h3>
+                <p>FileService · ActivityLogService<br>Versioning, deduplication, analytics, classification</p>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node arch-repo">
+                <span class="arch-icon">🗃</span>
+                <h3>Repository</h3>
+                <p>FileRepository · ActivityLogRepository<br>Spring Data JPA interfaces</p>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node arch-db">
+                <span class="arch-icon">🐬</span>
+                <h3>MySQL</h3>
+                <p>cloudvault_db<br>file_data · activity_log tables</p>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node arch-storage">
+                <span class="arch-icon">📂</span>
+                <h3>Storage</h3>
+                <p>Local uploads/ folder<br>Physical file bytes with SHA-256 deduplication</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="arch-details slide-up">
+        <div class="arch-detail-card glass-card">
+            <h3>Request Flow Example: Upload</h3>
+            <ol class="flow-steps">
+                <li>User drops file on dashboard → POST <code>/upload</code></li>
+                <li>FileController receives MultipartFile</li>
+                <li>FileService computes SHA-256 hash, checks deduplication</li>
+                <li>Physical file saved to uploads/ (if new content)</li>
+                <li>Metadata saved to MySQL via FileRepository</li>
+                <li>ActivityLogService records UPLOAD event</li>
+                <li>Redirect to dashboard with analytics refresh</li>
+            </ol>
+        </div>
+        <div class="arch-detail-card glass-card">
+            <h3>Key Design Decisions</h3>
+            <ul class="about-list">
+                <li><strong>Monolithic Spring Boot</strong> — One JAR, one port, easy to demo</li>
+                <li><strong>Content-addressable storage</strong> — Hash-based deduplication</li>
+                <li><strong>Separation of concerns</strong> — Metadata in DB, bytes on disk</li>
+                <li><strong>Audit trail</strong> — All file operations logged</li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<footer class="footer"><p>CloudVault &copy; 2026</p></footer>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav(active)" class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-logo">
+            <span class="logo-icon">☁</span>
+            <span class="logo-text">CloudVault</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="/" th:classappend="${active == 'home'} ? 'active' : ''">Home</a></li>
+            <li><a href="/dashboard" th:classappend="${active == 'dashboard'} ? 'active' : ''">Dashboard</a></li>
+            <li><a href="/about" th:classappend="${active == 'about'} ? 'active' : ''">About</a></li>
+            <li><a href="/architecture" th:classappend="${active == 'architecture'} ? 'active' : ''">Architecture</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+                <span class="theme-icon-dark">🌙</span>
+                <span class="theme-icon-light">☀️</span>
+            </button>
+            <a href="/dashboard" class="btn btn-nav">Get Started</a>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

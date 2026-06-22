@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About – CloudVault</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-about">
+
+<div th:replace="~{fragments/nav :: nav('about')}"></div>
+
+<main class="page-main">
+    <div class="page-hero slide-up">
+        <h1>About CloudVault</h1>
+        <p class="page-subtitle">Secure Distributed File Storage System with Version Control and Deduplication</p>
+    </div>
+
+    <section class="about-grid">
+        <div class="about-card glass-card slide-up">
+            <h2>🏗 Architecture</h2>
+            <p>CloudVault follows a clean <strong>layered MVC architecture</strong> built entirely on Spring Boot. The browser communicates with Thymeleaf-rendered pages served from the same application — no separate frontend server.</p>
+            <ul class="about-list">
+                <li><strong>Controller Layer</strong> — Handles HTTP routes and request mapping</li>
+                <li><strong>Service Layer</strong> — Business logic: upload, dedup, analytics</li>
+                <li><strong>Repository Layer</strong> — Spring Data JPA for MySQL persistence</li>
+                <li><strong>Entity Layer</strong> — FileData, ActivityLog domain models</li>
+                <li><strong>Storage Layer</strong> — Local uploads/ folder for physical files</li>
+            </ul>
+            <a href="/architecture" class="btn btn-outline">View Architecture Diagram →</a>
+        </div>
+
+        <div class="about-card glass-card slide-up">
+            <h2>✨ Features</h2>
+            <ul class="about-list">
+                <li>Drag-and-drop file upload with versioning</li>
+                <li>SHA-256 content deduplication</li>
+                <li>Storage analytics &amp; health meter</li>
+                <li>Smart file classification (Image, Document, Archive, Video)</li>
+                <li>In-browser preview (PNG, JPG, JPEG, TXT, PDF)</li>
+                <li>Public share links with download tracking</li>
+                <li>Activity timeline audit log</li>
+                <li>Search, filter, and sort on dashboard</li>
+                <li>Dark / Light theme toggle</li>
+            </ul>
+        </div>
+
+        <div class="about-card glass-card slide-up">
+            <h2>🛠 Tech Stack</h2>
+            <div class="tech-tags">
+                <span class="tech-tag">Java 17</span>
+                <span class="tech-tag">Spring Boot 3.2</span>
+                <span class="tech-tag">Maven</span>
+                <span class="tech-tag">Thymeleaf</span>
+                <span class="tech-tag">MySQL</span>
+                <span class="tech-tag">Spring Data JPA</span>
+                <span class="tech-tag">HTML5 / CSS3</span>
+                <span class="tech-tag">Vanilla JavaScript</span>
+            </div>
+            <p class="about-note">Single deployable application at <code>http://localhost:8080</code></p>
+        </div>
+
+        <div class="about-card glass-card slide-up">
+            <h2>🚀 Future Enhancements</h2>
+            <ul class="about-list">
+                <li>User login and JWT authentication</li>
+                <li>Cloud deployment (Docker, AWS EC2)</li>
+                <li>AWS S3 object storage backend</li>
+                <li>Role-based access control (RBAC)</li>
+                <li>Multi-node distributed storage</li>
+                <li>AES-256 file encryption at rest</li>
+                <li>Mobile app (Flutter / React Native)</li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<footer class="footer"><p>CloudVault &copy; 2026</p></footer>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

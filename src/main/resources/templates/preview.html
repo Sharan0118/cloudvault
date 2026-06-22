@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Preview – ' + ${file.fileName}">Preview</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="preview-page">
+
+<div th:replace="~{fragments/nav :: nav('dashboard')}"></div>
+
+<main class="preview-main">
+    <div class="preview-header-card glass-card slide-up">
+        <h1 th:text="${file.fileName}">filename</h1>
+        <div class="preview-meta">
+            <span class="tag tag-category" th:text="${file.category.label}">Doc</span>
+            <span th:text="${file.formattedSize}">size</span>
+            <span th:text="'v' + ${file.versionNo}">v1</span>
+            <span class="tag tag-permission" th:text="${file.permission}">OWNER</span>
+            <code class="hash-code" th:text="${file.shortHash}">hash</code>
+            <span th:text="'⬇ ' + ${file.downloadCount} + ' downloads'">0</span>
+        </div>
+        <div class="preview-actions">
+            <a th:href="@{/download/{id}(id=${file.id})}" class="btn btn-primary">⬇ Download</a>
+            <a th:href="@{/dashboard}" class="btn btn-outline">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="preview-content glass-card slide-up">
+        <div th:if="${file.imagePreviewable}" class="preview-image-wrap">
+            <img th:src="@{/preview/{id}/inline(id=${file.id})}" th:alt="${file.fileName}" class="preview-image">
+        </div>
+        <div th:if="${file.textPreviewable}" class="preview-text-wrap">
+            <pre class="preview-text" th:text="${textContent}">text</pre>
+        </div>
+        <div th:if="${file.pdfPreviewable}" class="preview-pdf-wrap">
+            <iframe th:src="@{/preview/{id}/inline(id=${file.id})}" class="preview-pdf" title="PDF Preview"></iframe>
+        </div>
+        <div th:if="${!file.imagePreviewable and !file.textPreviewable and !file.pdfPreviewable}" class="preview-unsupported">
+            <div class="unsupported-icon">📦</div>
+            <h2>Preview not available</h2>
+            <p>Please download this file to view its contents.</p>
+            <a th:href="@{/download/{id}(id=${file.id})}" class="btn btn-primary">Download File</a>
+        </div>
+    </div>
+</main>
+
+<footer class="footer"><p>CloudVault &copy; 2026</p></footer>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

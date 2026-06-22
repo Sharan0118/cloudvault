@@ -1,0 +1,34 @@
+target/
+.idea/
+*.iml
+.DS_Store
+uploads/
+*.log
+.env
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads (user-generated content)
+uploads/
+
+# Logs
+*.log
+
+# Spring Boot
+application-local.properties
